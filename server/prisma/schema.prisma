@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Department {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  staff       Staff[]
+  usageLogs   InventoryUsage[]
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      String   @default("ADMIN") // ADMIN, DOCTOR, NURSE, RECEPTIONIST, BILLING_STAFF
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  staff     Staff?
+}
+
+model Staff {
+  id             String      @id @default(uuid())
+  userId         String?     @unique
+  user           User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name           String
+  role           String      // ADMIN, DOCTOR, NURSE, RECEPTIONIST, BILLING_STAFF, SUPPORT
+  departmentId   String?
+  department     Department? @relation(fields: [departmentId], references: [id])
+  specialization String?
+  phone          String
+  email          String
+  shift          String      @default("MORNING") // MORNING, EVENING, NIGHT
+  isAvailable    Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  appointments   Appointment[]
+}
+
+model Patient {
+  id             String      @id @default(uuid())
+  patientCode    String      @unique
+  name           String
+  age            Int
+  gender         String
+  phone          String
+  email          String?
+  address        String?
+  medicalHistory String?     // Clinical notes or history
+  status         String      @default("OUTPATIENT") // OUTPATIENT, ADMITTED, DISCHARGED
+  roomNumber     String?
+  admissionDate  DateTime?
+  dischargeDate  DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  appointments   Appointment[]
+  invoices       Invoice[]
+  inventoryUsages InventoryUsage[]
+}
+
+model Appointment {
+  id        String   @id @default(uuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId  String
+  doctor    Staff    @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  date      DateTime
+  reason    String
+  notes     String?
+  status    String   @default("SCHEDULED") // SCHEDULED, COMPLETED, CANCELLED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Invoice {
+  id                String        @id @default(uuid())
+  invoiceNumber     String        @unique
+  patientId         String
+  patient           Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  totalAmount       Float
+  paidAmount        Float         @default(0.0)
+  status            String        @default("PENDING") // PENDING, PARTIAL, PAID
+  paymentMethod     String?       // CASH, CARD, INSURANCE, ONLINE
+  insuranceClaim    Boolean       @default(false)
+  insuranceProvider String?
+  claimAmount       Float?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  items             InvoiceItem[]
+}
+
+model InvoiceItem {
+  id          String   @id @default(uuid())
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  description String
+  category    String   // CONSULTATION, PROCEDURE, ROOM, LAB_TEST, MEDICINE
+  quantity    Int      @default(1)
+  unitPrice   Float
+  amount      Float
+}
+
+model InventoryItem {
+  id               String   @id @default(uuid())
+  name             String
+  category         String   // MEDICINE, EQUIPMENT, SUPPLY
+  stockQuantity    Int
+  reorderThreshold Int
+  unit             String   // boxes, bottles, pieces, packs
+  unitPrice        Float
+  supplierName     String
+  supplierContact  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  usageLogs        InventoryUsage[]
+}
+
+model InventoryUsage {
+  id           String        @id @default(uuid())
+  itemId       String
+  item         InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  quantityUsed Int
+  departmentId String?
+  department   Department?   @relation(fields: [departmentId], references: [id])
+  patientId    String?
+  patient      Patient?      @relation(fields: [patientId], references: [id])
+  notes        String?
+  usedAt       DateTime      @default(now())
+}
