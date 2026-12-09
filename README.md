@@ -4,7 +4,7 @@ A full-stack hospital operations platform covering staff, patients, billing, and
 
 ## Live Demo
 
-**http://localhost:3000/**
+**http://localhost:3000/login**
 > Demo login (replace with your seeded account):
 > Email: `admin@example.com` | Password: `your-demo-password`
 
