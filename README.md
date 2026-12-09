@@ -4,7 +4,7 @@ A full-stack hospital operations platform covering staff, patients, billing, and
 
 ## Live Demo
 
-**CarePulse | Hospital Management System***
+**http://localhost:3000/**
 > Demo login (replace with your seeded account):
 > Email: `admin@example.com` | Password: `your-demo-password`
 
