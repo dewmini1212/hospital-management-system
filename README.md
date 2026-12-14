@@ -2,12 +2,6 @@
 
 A full-stack hospital operations platform covering staff, patients, billing, and inventory, with role-based access control.
 
-## Live Demo
-
-**http://localhost:3000/login**
-> Demo login (replace with your seeded account):
-> Email: `admin@example.com` | Password: `your-demo-password`
-
 ## Features
 
 - **Dashboard** – revenue summary, bed occupancy, staff on duty, low-stock alerts
